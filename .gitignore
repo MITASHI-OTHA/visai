@@ -10,3 +10,5 @@ playwright-report/
 # Documents locaux
 /*.md
 /Visai-maquette-Techno.html
+
+.netlify/
