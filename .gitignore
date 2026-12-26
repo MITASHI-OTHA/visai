@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env*
+*.tsbuildinfo
+next-env.d.ts
+*.zip
+test-results/
+playwright-report/
+
+# Documents locaux
+/*.md
+/Visai-maquette-Techno.html

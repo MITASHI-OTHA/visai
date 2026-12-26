@@ -1,0 +1,160 @@
+"use client";
+import Link from "next/link";
+import { useRef, useState } from "react";
+
+function Brand() {
+  return (
+    <Link href="/#accueil" className="wordmark" aria-label="Visai, accueil">
+      <img src="/visai.png" alt="" />
+      <span>
+        vis<em>ai</em>
+      </span>
+    </Link>
+  );
+}
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  return (
+    <header
+      className="topbar"
+      onKeyDown={(e) => {
+        if (open && e.key === "Escape") {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
+      onClick={(e) => {
+        if ((e.target as Element).closest("a")) setOpen(false);
+      }}
+    >
+      <nav className="container nav-shell" aria-label="Navigation principale">
+        <Brand />
+        <div id="navItems" className={"nav-items" + (open ? " open" : "")}>
+          <Link href="/#fonctionnalites">Fonctionnalités</Link>
+          <Link href="/#avatars">Avatars</Link>
+          <Link href="/#tarifs">Tarifs</Link>
+          <Link href="/#faq">FAQ</Link>
+          <Link className="mobile-login" href="/connexion">
+            Connexion
+          </Link>
+        </div>
+        <div className="nav-actions">
+          <Link className="text-link" href="/connexion">
+            Connexion
+          </Link>
+          <Action kind="install" className="button is-visai">
+            <i className="fa-brands fa-chrome" aria-hidden="true" /> Installer
+            Visai
+          </Action>
+          <button
+            ref={toggle}
+            className="menu-toggle"
+            aria-expanded={open}
+            aria-controls="navItems"
+            aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? "×" : "☰"}
+          </button>
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="container footer-content">
+        <Brand />
+        <small>© Visai 2026</small>
+        <div className="footer-links">
+          <Link href="/#faq">FAQ</Link>
+          <Link href="/#tarifs">Offres</Link>
+          <Link href="/compte">Compte démo</Link>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export function Action({
+  kind,
+  className,
+  children,
+}: {
+  kind: "install" | "premium";
+  className: string;
+  children: React.ReactNode;
+}) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const install = kind === "install";
+  return (
+    <>
+      <button
+        className={className}
+        aria-haspopup="dialog"
+        onClick={() => modal.current?.showModal()}
+      >
+        {children}
+      </button>
+      <dialog
+        className="dialog"
+        ref={modal}
+        aria-label={install ? "Installer Visai" : "Visai Premium"}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) modal.current?.close();
+        }}
+      >
+        <div>
+          <button
+            className="close"
+            aria-label="Fermer"
+            onClick={() => modal.current?.close()}
+          >
+            ×
+          </button>
+          {install ? (
+            <>
+              <h2>Installer Visai</h2>
+              <p>
+                Le prototype v0.11.5 se teste par installation manuelle. Visai
+                n’est pas encore disponible sur le Chrome Web Store.
+              </p>
+              <p>
+                Si vous avez reçu l’archive de test, décompressez-la. Dans
+                Chrome, ouvrez <strong>chrome://extensions</strong>, activez le
+                mode développeur puis choisissez « Charger l’extension non
+                empaquetée ». Sélectionnez le dossier contenant manifest.json.
+              </p>
+              <button
+                className="button is-visai"
+                onClick={() => modal.current?.close()}
+              >
+                Compris
+              </button>
+            </>
+          ) : (
+            <>
+              <h2>Visai Premium</h2>
+              <p>
+                Les avatars humains, l’import et la personnalisation seront liés
+                à votre compte. Le tarif reste à définir et aucun achat n’est
+                disponible.
+              </p>
+              <Link
+                className="button is-visai"
+                href="/connexion"
+                onClick={() => modal.current?.close()}
+              >
+                Explorer la connexion
+              </Link>
+            </>
+          )}
+        </div>
+      </dialog>
+    </>
+  );
+}
