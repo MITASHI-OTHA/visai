@@ -1,20 +1,40 @@
 "use client";
 import { useState } from "react";
 import { Action } from "./navigation";
-const avatars = ["Nova", "Onyx", "Luna", "Aisha", "Daniel"].map((name) => ({
-  name,
-  human: name === "Aisha" || name === "Daniel",
-}));
+import { AVATARS, type Avatar } from "./avatars/catalog";
+const showcasedAvatars = AVATARS.filter((item) =>
+  ["nova", "onyx", "luna", "aisha", "daniel"].includes(item.id),
+);
 export default function Showcase({ children }: { children: React.ReactNode }) {
-  const [avatar, setAvatar] = useState("Nova"),
+  const [avatar, setAvatar] = useState("nova"),
     [voice, setVoice] = useState(false);
-  const human = avatars.find((a) => a.name === avatar)?.human;
+  const selected =
+    showcasedAvatars.find((item) => item.id === avatar) ?? showcasedAvatars[0];
+  const human = selected.human;
   function select(name: string) {
     setAvatar(name);
     const demo = document.getElementById("demo");
     demo?.focus({ preventScroll: true });
     demo?.scrollIntoView({ block: "center" });
   }
+  const cards = (list: readonly Avatar[]) =>
+    list.map(({ id, name, image, human }) => (
+      <button
+        key={id}
+        className="avatar-card"
+        aria-pressed={id === avatar}
+        onClick={() => select(id)}
+      >
+        <span className="avatar-image">
+          <img className={human ? "human" : ""} src={image} alt="" />
+          {human && <span className="premium">Premium</span>}
+        </span>
+        <span className="avatar-name">
+          <strong>{name}</strong>
+          <small>{human ? "Humain" : "Gratuit"}</small>
+        </span>
+      </button>
+    ));
   return (
     <>
       <section className="hero-band">
@@ -117,8 +137,8 @@ export default function Showcase({ children }: { children: React.ReactNode }) {
                   <div className="face-stage">
                     <img
                       id="demoAvatar"
-                      src={"/" + avatar + ".png"}
-                      alt={avatar + ", avatar Visai"}
+                      src={selected.image}
+                      alt={selected.name + ", avatar Visai"}
                       className={human ? "human" : ""}
                     />
                     <div className="bubble" aria-hidden="true">
@@ -169,7 +189,7 @@ export default function Showcase({ children }: { children: React.ReactNode }) {
                   </div>
                   <div className="face-footer">
                     <div>
-                      <strong id="demoName">{avatar}</strong>
+                      <strong id="demoName">{selected.name}</strong>
                       <small>
                         <span className="dot"></span>
                         <span id="demoState">
@@ -226,36 +246,14 @@ export default function Showcase({ children }: { children: React.ReactNode }) {
                 d’échanger.
               </p>
             </div>
-            <a href="#tarifs" className="text-link">
+            <a href="/compte/boutique" className="text-link">
               Comparer les offres →
             </a>
           </div>
-          <div className="avatar-grid">
-            {avatars.map(({ name, human }) => (
-              <button
-                key={name}
-                className="avatar-card"
-                aria-pressed={name === avatar}
-                onClick={() => select(name)}
-              >
-                <span className="avatar-image">
-                  <img
-                    className={human ? "human" : ""}
-                    src={"/" + name + ".png"}
-                    alt=""
-                  />
-                  {human && <span className="premium">Premium</span>}
-                </span>
-                <span className="avatar-name">
-                  <strong>{name}</strong>
-                  <small>{human ? "Humain" : "Gratuit"}</small>
-                </span>
-              </button>
-            ))}
-          </div>
+          <div className="avatar-grid">{cards(showcasedAvatars)}</div>
           <p className="avatars-note" id="avatarNote" aria-live="polite">
-            Aperçu actuel · {avatar}. Sélectionnez un avatar pour le voir dans
-            l’aperçu.
+            Aperçu actuel · {selected.name}. Sélectionnez un avatar pour le voir
+            dans l’aperçu.
           </p>
         </div>
       </section>

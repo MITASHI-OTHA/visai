@@ -34,7 +34,7 @@ export function Header() {
         <div id="navItems" className={"nav-items" + (open ? " open" : "")}>
           <Link href="/#fonctionnalites">Fonctionnalités</Link>
           <Link href="/#avatars">Avatars</Link>
-          <Link href="/#tarifs">Tarifs</Link>
+          <Link href="/compte/boutique">Boutique</Link>
           <Link href="/#faq">FAQ</Link>
           <Link className="mobile-login" href="/connexion">
             Connexion
@@ -72,8 +72,8 @@ export function Footer() {
         <small>© Visai 2026</small>
         <div className="footer-links">
           <Link href="/#faq">FAQ</Link>
-          <Link href="/#tarifs">Offres</Link>
-          <Link href="/compte">Compte démo</Link>
+          <Link href="/compte/boutique">Boutique</Link>
+          <Link href="/compte">Mon compte</Link>
           <Link href="/confidentialite">Politique de confidentialité</Link>
         </div>
       </div>
@@ -121,14 +121,15 @@ export function Action({
             <>
               <h2>Installer Visai</h2>
               <p>
-                Le prototype v0.11.5 se teste par installation manuelle. Visai
-                n’est pas encore disponible sur le Chrome Web Store.
+                L’extension est en attente de validation par Google. Le lien
+                officiel Chrome Web Store sera ajouté après sa publication.
               </p>
               <p>
-                Si vous avez reçu l’archive de test, décompressez-la. Dans
-                Chrome, ouvrez <strong>chrome://extensions</strong>, activez le
-                mode développeur puis choisissez « Charger l’extension non
-                empaquetée ». Sélectionnez le dossier contenant manifest.json.
+                Pour une installation manuelle à partir d’une archive de test,
+                décompressez-la. Dans Chrome, ouvrez{" "}
+                <strong>chrome://extensions</strong>, activez le mode
+                développeur puis choisissez « Charger l’extension non empaquetée
+                ». Sélectionnez le dossier contenant manifest.json.
               </p>
               <button
                 className="button is-visai"
@@ -141,16 +142,16 @@ export function Action({
             <>
               <h2>Visai Premium</h2>
               <p>
-                Les avatars humains, l’import et la personnalisation seront liés
-                à votre compte. Le tarif reste à définir et aucun achat n’est
-                disponible.
+                Chaque avatar payant s’achète une seule fois et reste associé à
+                votre compte. Consultez la boutique pour connaître les prix
+                individuels. Les achats ne sont pas encore ouverts.
               </p>
               <Link
                 className="button is-visai"
-                href="/connexion"
+                href="/inscription?retour=/compte/boutique"
                 onClick={() => modal.current?.close()}
               >
-                Explorer la connexion
+                Créer un compte
               </Link>
             </>
           )}

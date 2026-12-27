@@ -9,6 +9,14 @@ playwright-report/
 
 # Documents locaux
 /*.md
-/Visai-maquette-Techno.html
+/Visai-maquette-*.html
 
 .netlify/
+
+.privacy-audit/
+
+.release-work/
+
+/deliverables/
+
+/proposals/*.md

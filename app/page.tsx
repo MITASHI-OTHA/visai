@@ -78,82 +78,6 @@ export default function Home() {
           </div>
         </section>
       </Showcase>
-      <section className="section" id="tarifs">
-        <div className="container">
-          <div className="pricing-top">
-            <h2>Commencez gratuitement.</h2>
-            <p>
-              Les fonctionnalités essentielles sans inscription. Plus de
-              personnalisation avec Premium.
-            </p>
-          </div>
-          <div className="offers">
-            <article className="offer">
-              <h3>Visai Gratuit</h3>
-              <div className="price">0 €</div>
-              <div className="sub">
-                Pour découvrir une conversation plus vivante.
-              </div>
-              <ul>
-                <li>
-                  <i className="fa-solid fa-check" aria-hidden="true"></i> Trois
-                  avatars robots : Nova, Onyx et Luna
-                </li>
-                <li>
-                  <i className="fa-solid fa-check" aria-hidden="true"></i>{" "}
-                  Conversations vocales et écrites
-                </li>
-                <li>
-                  <i className="fa-solid fa-check" aria-hidden="true"></i>{" "}
-                  Facecam épinglée et effets sonores
-                </li>
-                <li>
-                  <i className="fa-solid fa-check" aria-hidden="true"></i> Aucun
-                  compte requis
-                </li>
-              </ul>
-              <Action className="button is-outline" kind="install">
-                Installer gratuitement
-              </Action>
-            </article>
-            <article className="offer paid">
-              <h3>
-                <i
-                  className="fa-solid fa-crown"
-                  style={{ color: "var(--gold)", fontSize: 19 }}
-                  aria-hidden="true"
-                ></i>{" "}
-                Visai Premium
-              </h3>
-              <div className="price small">Tarif à définir</div>
-              <div className="sub">
-                Une expérience encore plus personnalisable.
-              </div>
-              <ul>
-                <li>
-                  <i className="fa-solid fa-check" aria-hidden="true"></i> Tout
-                  le contenu gratuit
-                </li>
-                <li>
-                  <i className="fa-solid fa-check" aria-hidden="true"></i>{" "}
-                  Avatars humains semi-réalistes
-                </li>
-                <li>
-                  <i className="fa-solid fa-check" aria-hidden="true"></i>{" "}
-                  Import de modèles VRM et GLB
-                </li>
-                <li>
-                  <i className="fa-solid fa-check" aria-hidden="true"></i>{" "}
-                  Personnalisation des avatars humains
-                </li>
-              </ul>
-              <Action className="button is-visai" kind="premium">
-                Découvrir Premium
-              </Action>
-            </article>
-          </div>
-        </div>
-      </section>
       <section className="section" id="faq">
         <div className="container faq-wrap">
           <div className="side">
@@ -172,9 +96,8 @@ export default function Home() {
             <details className="faq-item">
               <summary>Faut-il créer un compte ?</summary>
               <p>
-                Non pour la version gratuite. Le futur espace Premium
-                nécessitera un compte Visai pour retrouver les droits associés à
-                votre achat.
+                Non pour la version gratuite. Un compte sera nécessaire pour
+                retrouver les avatars achetés individuellement.
               </p>
             </details>
             <details className="faq-item">
@@ -196,10 +119,12 @@ export default function Home() {
               </p>
             </details>
             <details className="faq-item">
-              <summary>Les avatars Premium sont-ils déjà en vente ?</summary>
+              <summary>Comment acheter un avatar Premium ?</summary>
               <p>
-                Non. La gestion des comptes, du paiement et des abonnements fait
-                partie de la prochaine phase de développement du site.
+                Chaque avatar est un achat unique associé à votre compte. La
+                boutique présente les prix individuels. Les paiements seront
+                ouverts après validation du parcours et de sa compatibilité avec
+                l’extension.
               </p>
             </details>
           </div>

@@ -12,7 +12,10 @@ for (const width of [320, 390, 768, 960, 1440]) {
       ).toBeLessThanOrEqual(width);
     }
     await checkWidth();
-    await page.screenshot({path: "test-results/"+width+".png"});
+    await page.locator("#avatars").screenshot({
+      path: test.info().outputPath("catalogue.png"),
+    });
+    await page.screenshot({ path: "test-results/" + width + ".png" });
     expect(
       await page.evaluate(() =>
         Array.from(document.images).every((i) => i.naturalWidth > 0),
@@ -20,7 +23,7 @@ for (const width of [320, 390, 768, 960, 1440]) {
     ).toBe(true);
     await page.getByRole("button", { name: "Vocal" }).click();
     await expect(page.locator("#demoState")).toHaveText("Parle…");
-    await page.getByRole("button", { name: /Aisha/ }).click();
+    await page.getByRole("button", { name: /Aicha/ }).click();
     await expect(page.locator("#demoAvatar")).toHaveAttribute(
       "src",
       "/Aisha.png",
@@ -30,19 +33,37 @@ for (const width of [320, 390, 768, 960, 1440]) {
     await page.locator("header button[aria-haspopup]").click();
     await expect(page.getByRole("dialog")).toContainText("manuelle");
     await page.keyboard.press("Escape");
-    await page.getByText("Découvrir Premium").click();
-    await expect(page.getByRole("dialog")).toContainText("aucun achat");
-    await page.keyboard.press("Escape");
+    await expect(page.locator("#tarifs")).toHaveCount(0);
+    await expect(page.locator('a[href$="#tarifs"]')).toHaveCount(0);
+    await expect(page.locator(".avatar-card")).toHaveCount(5);
+    await expect(page.locator(".avatar-card .premium")).toHaveCount(2);
+    await expect(page.locator("#premium-avatars")).toHaveCount(0);
+    await expect(page.locator('a[href$="#premium-avatars"]')).toHaveCount(0);
+    await expect(page.locator(".avatar-card .price-coin")).toHaveCount(0);
+    await expect(
+      page.getByText("Prix en euros · achat unique", { exact: true }),
+    ).toHaveCount(0);
     if (width <= 900) await page.locator(".menu-toggle").click();
     await page.getByRole("link", { name: "Connexion", exact: true }).click();
     await page.waitForURL("**/connexion");
     await checkWidth();
-    await page.locator("input").fill("test@example.org");
-    await page.getByText("Simuler la connexion").click();
-    await page.waitForURL(/\/compte\??$/);
-    await checkWidth();
-    await page.getByText("Quitter la démo").click();
-    await page.waitForURL("**/connexion");
+
+    await page.screenshot({
+      path: test.info().outputPath("login.png"),
+      fullPage: true,
+    });
+    if (process.env.VISAI_TEST_DEV) {
+      await page.locator("#email").fill("test@example.org");
+      await page.locator("#password").fill("exemple1");
+      await page.getByText("Se connecter", { exact: true }).click();
+      await page.waitForURL("**/compte");
+      await checkWidth();
+      await page.getByText("Déconnexion", { exact: true }).click();
+      await page.waitForURL("**/connexion");
+    } else {
+      await expect(page.locator("#email")).toBeDisabled();
+      await expect(page.locator("main")).not.toContainText("demo@example.com");
+    }
     expect(errors).toEqual([]);
   });
 }

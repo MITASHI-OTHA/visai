@@ -1,6 +1,7 @@
 import "bulma/css/bulma.min.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./globals.css";
+import "./portal.css";
 import { Header, Footer } from "./navigation";
 
 export const metadata = {

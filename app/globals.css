@@ -1187,9 +1187,20 @@ h3 {
 
 @font-face {
   font-family: "Visai Display";
-  src: url("/Orbitron.ttf") format("truetype");
-  font-weight: 400 900;
+  src: url("/VisaiAccents.ttf") format("truetype");
   font-display: swap;
+  unicode-range: U+00C0-00FF, U+0178;
+}
+
+@font-face {
+  font-family: "Visai Display";
+  src:
+    local("Techno"),
+    url("/Techno.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0020, U+0041-005A, U+0061-007A;
 }
 
 /* Échantillon de direction typographique : la police de lecture et les contrôles
@@ -1256,34 +1267,6 @@ h3,
 }
 .mobile-login {
   display: none;
-}
-.account {
-  max-width: 530px !important;
-  padding: clamp(36px, 8vw, 95px) 0;
-}
-.account .offer {
-  display: grid;
-  gap: 20px;
-}
-.account h1 {
-  font-size: clamp(23px, 5vw, 32px);
-}
-.account h2 {
-  font-size: 21px;
-  margin-top: 8px;
-}
-.account p,
-.account small {
-  color: var(--muted);
-}
-.account .field {
-  margin-bottom: 20px;
-}
-.account .input:focus {
-  border-color: var(--mint);
-}
-.account .button {
-  margin: 0;
 }
 .dialog {
   margin: auto;
