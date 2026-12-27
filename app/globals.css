@@ -128,29 +128,58 @@ h3 {
   height: auto !important;
   min-height: 44px;
   padding: 12px 19px !important;
-  border-radius: 8px !important;
+  border-radius: 999px !important;
   font-weight: 650;
   font-size: 14px;
   line-height: 1.3;
   border: 1px solid transparent;
-  box-shadow: none !important;
+  box-shadow:
+    inset 0 2px 2px #c5ffde33,
+    inset 0 -3px 4px #071a1a99,
+    0 3px 7px #071a1a85 !important;
   text-decoration: none;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
 }
 .button.is-visai {
-  color: #142b25 !important;
-  background: var(--mint) !important;
-  border-color: var(--mint) !important;
+  color: #fff !important;
+  background: linear-gradient(
+    180deg,
+    #399b78 0%,
+    #258461 40%,
+    #1a694b 100%
+  ) !important;
+  border-color: #7ad8b3 !important;
+  box-shadow:
+    inset 0 2px 2px #c5ffde66,
+    inset 0 -3px 4px #083a27aa,
+    0 3px 7px #071a1a85 !important;
 }
-.button.is-visai:hover {
-  background: #c2f6e2 !important;
+.button.is-visai:not(:disabled):hover {
+  background: linear-gradient(180deg, #4aaf89, #258461 48%, #237954) !important;
 }
 .button.is-outline {
   color: #d9eae5 !important;
-  background: transparent !important;
+  background: linear-gradient(180deg, #29454a, #192e34 48%, #14262c) !important;
   border-color: #516b6c !important;
 }
-.button.is-outline:hover {
-  background: #21363a !important;
+.button.is-outline:not(:disabled):hover {
+  background: linear-gradient(180deg, #36585c, #233e42 48%, #1c3439) !important;
+}
+.button:not(:disabled):active {
+  box-shadow:
+    inset 0 2px 5px #083a27aa,
+    inset 0 -1px 2px #c5ffde44 !important;
+  transform: translateY(1px);
+}
+.button:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 4px;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .menu-toggle {
   display: none;
