@@ -4,7 +4,7 @@ import "./privacy.css";
 export const metadata = {
   title: "Politique de confidentialité · Visai",
   description:
-    "Traitements locaux et choix de confidentialité de Visai v0.11.5, version gratuite pour Chrome.",
+    "Traitements locaux et choix de confidentialité de Visai v0.11.9, version gratuite pour Chrome et Dot.",
 };
 
 export default function Privacy() {
@@ -12,15 +12,16 @@ export default function Privacy() {
     <main className="container privacy">
       <article>
         <p className="privacy-kicker">
-          Visai · Extension Chrome gratuite · v0.11.5
+          Visai · Extension Chrome gratuite · v0.11.9
         </p>
         <h1>Politique de confidentialité</h1>
-        <p>Dernière mise à jour du texte proposé le 27 décembre 2026.</p>
+        <p>Dernière mise à jour le 27 décembre 2026.</p>
         <p>
           Cette politique concerne exclusivement la version gratuite Visai
-          v0.11.5 destinée au Chrome Web Store. Elle décrit les traitements
+          v0.11.9 destinée au Chrome Web Store. Elle décrit les traitements
           effectués par cette extension pour animer les robots Nova, Onyx et
-          Luna pendant l’utilisation de ChatGPT. Aucun compte Visai ni paiement
+          Luna pendant l’utilisation de ChatGPT et de son interface Dot sur les pages /dots/.
+          Aucun compte Visai ni paiement
           n’est requis. Les fonctionnalités Premium, les avatars humains et
           l’import de modèles ne sont pas disponibles dans cette version.
         </p>
@@ -36,10 +37,28 @@ export default function Privacy() {
           .
         </p>
 
+        <h2>Consentement dans la fenêtre de l’avatar</h2>
+        <p>
+          En l’absence d’accord déjà enregistré, la fenêtre de l’avatar affiche
+          directement une demande de consentement. Nova peut être affiché et
+          des effets sonores d’interface joués, mais la capture de l’onglet et
+          la détection de son activité ne démarrent pas avant votre acceptation.
+          Les paramètres sont alors indisponibles. Fermer la fenêtre sans cliquer
+          sur « Accepter » n’enregistre aucun accord.
+        </p>
+        <p>
+          Après votre clic sur « Accepter », Visai enregistre votre accord
+          localement et tente de démarrer sur l’onglet choisi s’il est toujours
+          compatible. Si l’onglet n’est plus disponible, vous êtes invité à ouvrir
+          ChatGPT ou Dot et à cliquer de nouveau sur Visai. Si la capture audio
+          est refusée par Chrome, le mode écrit peut rester disponible.
+          Un accord déjà enregistré reste valable jusqu’à son retrait.
+        </p>
+
         <h2>Audio de l’onglet et animation des lèvres</h2>
         <p>
           Après votre accord préalable et le lancement de Visai sur un onglet
-          ChatGPT, l’extension capture le son de cet onglet pour calculer
+          ChatGPT ou Dot, l’extension capture le son de cet onglet pour calculer
           localement son niveau, ses caractéristiques acoustiques et une
           estimation des mouvements de bouche. Ces signaux commandent
           l’animation du visage. Cette estimation n’est ni une transcription des
@@ -53,13 +72,22 @@ export default function Privacy() {
           d’enregistrement audio sur disque.
         </p>
 
-        <h2>Activité ChatGPT et réponses écrites</h2>
+        <h2>Activité ChatGPT et Dot et réponses écrites</h2>
         <p>
           Pour animer la frappe et les états d’attente, Visai observe localement
           les éléments de l’interface ChatGPT, leur visibilité et leurs
           changements, ainsi que les actions d’envoi et d’arrêt. Il détecte
           aussi le début, la fin ou l’échec des requêtes de génération sur des
           routes ChatGPT précises.
+        </p>
+        <p>
+          Pour Dot, Visai utilise un adaptateur local sur les pages /dots/ des
+          domaines ChatGPT autorisés. Il observe les commandes d’envoi et d’arrêt
+          ainsi que les changements de structure dans la zone de réponse, en
+          excluant les champs de saisie et les contrôles. Il utilise aussi des
+          délais d’attente lorsqu’aucun marqueur explicite n’est disponible. Il
+          ne lit pas le texte des messages. La détection des recherches et de
+          la fin de génération dans Dot peut être approximative.
         </p>
         <p>
           Le détecteur utilise la structure de la page, les changements de
@@ -137,7 +165,7 @@ export default function Privacy() {
             Visai, puis « Général » et cliquez sur « Arrêter » dans « Session
             Visai ». Vous pouvez aussi fermer la fenêtre Visai d’origine. Cela
             arrête l’analyse de l’onglet, le détecteur d’activité, le microphone
-            et la caméra. Fermer l’onglet source ou quitter ChatGPT arrête
+            et la caméra. Fermer l’onglet source ou quitter les domaines ChatGPT autorisés arrête
             également la session. Une simple coupure du flux audio peut laisser
             le mode écrit disponible. Couper les bruitages n’arrête pas la
             capture.
@@ -153,9 +181,9 @@ export default function Privacy() {
             <strong>Retirer votre accord.</strong> Dans les paramètres, ouvrez «
             Général », puis « Confidentialité et accord » et « Gérer ». Cliquez
             sur « Retirer mon accord et arrêter Visai ». L’accord enregistré est
-            supprimé et Visai s’arrête. Si Visai est fermé, cliquez sur son
-            icône depuis un onglet qui n’est pas ChatGPT pour retrouver l’écran
-            d’accord. Un nouvel accord sera nécessaire pour relancer Visai.
+            supprimé et Visai s’arrête. Un nouvel accord sera nécessaire pour
+            relancer Visai. La page « Gérer » permet le retrait de l’accord ;
+            son acceptation s’effectue dans la fenêtre de l’avatar.
           </li>
           <li>
             <strong>Supprimer les données locales.</strong> Retirer l’accord ne
