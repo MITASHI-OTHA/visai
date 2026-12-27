@@ -74,6 +74,7 @@ export function Footer() {
           <Link href="/#faq">FAQ</Link>
           <Link href="/#tarifs">Offres</Link>
           <Link href="/compte">Compte démo</Link>
+          <Link href="/confidentialite">Politique de confidentialité</Link>
         </div>
       </div>
     </footer>
