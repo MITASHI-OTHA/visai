@@ -3,118 +3,40 @@
 import { useEffect, useRef, useState } from "react";
 import "./loader.css";
 
+const STEP = 1100; // temps de lecture de chaque message (ms)
 const MAX = 9000; // au-delà, on n'attend plus les images de la page (ms)
-const VOICE = "/nova-voice.mp3"; // fichier à placer dans le dossier public/
-const VOLUME = 0.6;
-// [seconde où Nova prononce le texte, avancement de la barre, texte affiché]
-// Les temps et LIPS sont calés sur nova-voice.mp3 : à refaire si le fichier audio change
-const STEPS: [number, number, string][] = [
-  [0.33, 0, "Réveil de Nova"],
-  [1.71, 33, "Calibrage du regard"],
-  [3.23, 66, "Synchronisation"],
-  [4.62, 100, "Nova est en ligne"],
+const MESSAGES = [
+  "Réveil de Nova",
+  "Calibrage du regard",
+  "Synchronisation",
+  "Nova est en ligne",
 ];
-const END = 5.75; // fin de l'audio (s)
-// Ouverture de la bouche, un chiffre (0 à 9) toutes les 50 ms
-const LIPS =
-  "0000000247568877788525200000000000377941576057386254310000000000052008998263004520000000000039974657005877664200000";
-
-type VoiceState = "idle" | "playing" | "blocked";
 
 function runLoader(el: HTMLElement, onDone: () => void) {
   const root = document.documentElement;
-  const $ = (s: string) => el.querySelector<HTMLElement>(s);
   const cells = [...el.querySelectorAll<HTMLElement>(".vl-bar i")];
-  const lips = [...el.querySelectorAll<SVGRectElement>(".vl-mouth rect")];
-  const msg = $(".vl-msg"),
-    pct = $(".vl-pct");
+  const msg = el.querySelector<HTMLElement>(".vl-msg");
+  const pct = el.querySelector<HTMLElement>(".vl-pct");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const timers: ReturnType<typeof setTimeout>[] = [];
+  const final = MESSAGES.length - 1;
   const start = performance.now();
-  let pos = 0; // position dans le scénario (s) : suit le son s'il joue, sinon le temps réel
-  let last = start,
-    moved = start,
-    step = -1,
-    holding = false,
-    closed = false,
-    raf = 0;
-
-  // --- Voix : le navigateur peut la bloquer tant que le visiteur n'a pas interagi ---
-  const audio = new Audio(VOICE);
-  audio.preload = "auto";
-  audio.volume = VOLUME;
-  let state: VoiceState = "idle";
-  const setState = (s: VoiceState) => {
-    state = s;
-    el.classList.toggle("speaking", s === "playing");
-    if (s !== "playing")
-      lips.forEach((r) => {
-        r.style.transform = "";
-      });
-  };
-  const speak = () => {
-    if (closed || holding) return;
-    audio.play().catch((e) => {
-      if (e.name === "NotAllowedError" && !closed) setState("blocked");
-    });
-  };
-  audio.onplaying = () => {
-    if (closed || holding) {
-      audio.pause();
-      return;
-    }
-    if (state === "playing") return;
-    // Voix activée en cours de route : on reprend au début du message affiché
-    const from = step < 0 ? 0 : STEPS[step][0];
-    if (Math.abs(audio.currentTime - from) > 0.3) audio.currentTime = from;
-    pos = Math.max(from, audio.currentTime);
-    moved = performance.now();
-    setState("playing");
-  };
-  audio.onended = () => {
-    pos = END;
-    setState("idle");
-  };
-  // Son bloqué : le premier clic, toucher ou appui sur une touche suffit
-  const unlock = () => {
-    if (state === "blocked") speak();
-  };
-  addEventListener("click", unlock);
-  addEventListener("keydown", unlock);
-  speak();
+  let pos = 0; // avancement, en nombre de messages
+  let last = start;
+  let step = -1;
+  let raf = 0;
 
   const tick = (now: number) => {
-    const dt = Math.max(0, now - last) / 1000;
+    pos += Math.max(0, now - last) / STEP;
     last = now;
-    const final = STEPS[STEPS.length - 1][0];
-    const ready = document.readyState === "complete" || now - start > MAX;
+    // Page pas encore chargée : on patiente avant « Nova est en ligne »
+    const loaded = document.readyState === "complete" || now - start > MAX;
+    if (!loaded) pos = Math.min(pos, final - 0.02);
 
-    if (holding) {
-      if (ready) {
-        holding = false;
-        if (state === "playing") audio.play().catch(() => setState("blocked"));
-        moved = now;
-      }
-    } else if (state === "playing") {
-      if (audio.currentTime > pos) {
-        pos = audio.currentTime;
-        moved = now;
-      } else if (now - moved > 1000) {
-        audio.pause();
-        setState("idle");
-      } // son figé : on continue sans lui
-    } else pos += dt;
-
-    // Page pas encore chargée : on patiente avant d'annoncer « Nova est en ligne »
-    if (!ready && !holding && pos > final - 0.2 && pos < final) {
-      holding = true;
-      audio.pause();
-    }
-
-    const s = STEPS.filter((x) => pos >= x[0]).length - 1;
-    if (s !== step) {
-      step = s;
-      msg.textContent = STEPS[s][2];
+    const current = Math.min(final, Math.floor(pos));
+    if (current !== step) {
+      step = current;
+      msg.textContent = MESSAGES[step];
       if (!calm)
         msg.animate(
           [
@@ -124,25 +46,13 @@ function runLoader(el: HTMLElement, onDone: () => void) {
           180,
         );
     }
-    const [t0, p0] = STEPS[Math.max(0, s)],
-      [t1, p1] = STEPS[s + 1] || [END, 100];
-    const shown =
-      s < 0 ? 0 : p0 + (p1 - p0) * Math.min(1, (pos - t0) / (t1 - t0));
-    const n = Math.floor(shown / 5);
-    cells.forEach((c, i) => {
-      c.className = i < n ? "on" : i === n ? "head" : "";
+    const shown = Math.min(100, (pos / final) * 100);
+    const lit = Math.floor(shown / 5);
+    cells.forEach((cell, i) => {
+      cell.className = i < lit ? "on" : i === lit ? "head" : "";
     });
     pct.textContent = Math.floor(shown) + "%";
-    if (state === "playing") {
-      const open = Number(LIPS[Math.floor(pos * 20)] || 0) / 9;
-      // L'ouverture suit la voix, avec une vague rapide d'une barre à l'autre
-      lips.forEach((r, i) => {
-        const wave = 0.65 + 0.35 * Math.sin(now * 0.045 - i * 1.3);
-        const size = [0.75, 0.95, 1.2, 0.95, 0.75][i];
-        r.style.transform = `scaleY(${0.12 + open * size * wave})`;
-      });
-    }
-    if (pos < END) {
+    if (pos < final) {
       raf = requestAnimationFrame(tick);
       return;
     }
@@ -150,27 +60,21 @@ function runLoader(el: HTMLElement, onDone: () => void) {
     el.classList.add("ready");
     timers.push(
       setTimeout(() => {
-        closed = true;
-        audio.pause();
         el.classList.add("open");
         root.classList.remove("vl-lock");
-      }, 450),
+      }, STEP),
     );
-    timers.push(setTimeout(onDone, 1600));
+    timers.push(setTimeout(onDone, STEP + 1150));
   };
 
   root.classList.add("vl-lock");
   raf = requestAnimationFrame(tick);
 
   return () => {
-    closed = true;
-    audio.pause();
     cancelAnimationFrame(raf);
     timers.forEach(clearTimeout);
-    removeEventListener("click", unlock);
-    removeEventListener("keydown", unlock);
     root.classList.remove("vl-lock");
-    el.classList.remove("ready", "open", "speaking");
+    el.classList.remove("ready", "open");
   };
 }
 
@@ -311,13 +215,6 @@ export default function VisaiLoader() {
                 </g>
               </g>
             </g>
-            <g className="vl-mouth" fill="#a7e8d0">
-              <rect x="104" y="117" width="4" height="12" rx="1" />
-              <rect x="111" y="114" width="4" height="18" rx="1" />
-              <rect x="118" y="112" width="4" height="22" rx="1" />
-              <rect x="125" y="114" width="4" height="18" rx="1" />
-              <rect x="132" y="117" width="4" height="12" rx="1" />
-            </g>
             <path
               className="vl-smile"
               d="M105 119q15 13 30 0"
@@ -333,7 +230,7 @@ export default function VisaiLoader() {
             ))}
           </div>
           <div className="vl-info">
-            <span className="vl-msg">{"\u00a0"}</span>
+            <span className="vl-msg">Réveil de Nova</span>
             <span className="vl-pct">0%</span>
           </div>
         </div>

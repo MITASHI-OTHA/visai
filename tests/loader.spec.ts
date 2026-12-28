@@ -31,9 +31,3 @@ test("Le loader annonce les étapes puis laisse la place à l’accueil", async 
   await expect(page.locator("#vl")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
-
-test("La voix du loader est servie", async ({ request }) => {
-  const response = await request.get("/nova-voice.mp3");
-  expect(response.ok()).toBe(true);
-  expect(response.headers()["content-type"]).toContain("audio/mpeg");
-});
