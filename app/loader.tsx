@@ -12,6 +12,50 @@ const MESSAGES = [
   "Nova est en ligne",
 ];
 
+const VOLUME = 0.2;
+
+// Bips de console rétro : une note par case de la barre, puis un petit jingle.
+// Si le navigateur bloque le son, le loader reste muet jusqu'au premier clic
+// ou à la première touche.
+function createBeeps() {
+  if (!window.AudioContext) return null;
+  const ctx = new AudioContext();
+  const beep = (frequency: number, delay = 0, length = 0.07) => {
+    if (ctx.state !== "running") return;
+    const at = ctx.currentTime + 0.01 + delay;
+    const note = ctx.createOscillator();
+    const gain = ctx.createGain();
+    note.type = "square";
+    note.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(VOLUME, at + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    note.connect(gain).connect(ctx.destination);
+    note.start(at);
+    note.stop(at + length + 0.02);
+  };
+  const unlock = () => {
+    ctx.resume().catch(() => {});
+  };
+  addEventListener("click", unlock);
+  addEventListener("keydown", unlock);
+  return {
+    cell(index: number) {
+      const semitones = [0, 2, 4, 7, 9][index % 5] + 12 * Math.floor(index / 5);
+      beep(262 * 2 ** (semitones / 12));
+    },
+    end() {
+      [1047, 1319, 1568].forEach((f, i) => beep(f, i * 0.075, 0.09));
+      beep(2093, 0.225, 0.35);
+    },
+    close() {
+      removeEventListener("click", unlock);
+      removeEventListener("keydown", unlock);
+      if (ctx.state !== "closed") ctx.close().catch(() => {});
+    },
+  };
+}
+
 function runLoader(el: HTMLElement, onDone: () => void) {
   const root = document.documentElement;
   const cells = [...el.querySelectorAll<HTMLElement>(".vl-bar i")];
@@ -25,6 +69,8 @@ function runLoader(el: HTMLElement, onDone: () => void) {
   let last = start;
   let step = -1;
   let raf = 0;
+  let heard = 0;
+  const beeps = createBeeps();
 
   const tick = (now: number) => {
     pos += Math.max(0, now - last) / STEP;
@@ -48,6 +94,7 @@ function runLoader(el: HTMLElement, onDone: () => void) {
     }
     const shown = Math.min(100, (pos / final) * 100);
     const lit = Math.floor(shown / 5);
+    for (; heard < lit; heard++) beeps?.cell(heard);
     cells.forEach((cell, i) => {
       cell.className = i < lit ? "on" : i === lit ? "head" : "";
     });
@@ -58,13 +105,19 @@ function runLoader(el: HTMLElement, onDone: () => void) {
     }
 
     el.classList.add("ready");
+    beeps?.end();
     timers.push(
       setTimeout(() => {
         el.classList.add("open");
         root.classList.remove("vl-lock");
       }, STEP),
     );
-    timers.push(setTimeout(onDone, STEP + 1150));
+    timers.push(
+      setTimeout(() => {
+        beeps?.close();
+        onDone();
+      }, STEP + 1150),
+    );
   };
 
   root.classList.add("vl-lock");
@@ -73,6 +126,7 @@ function runLoader(el: HTMLElement, onDone: () => void) {
   return () => {
     cancelAnimationFrame(raf);
     timers.forEach(clearTimeout);
+    beeps?.close();
     root.classList.remove("vl-lock");
     el.classList.remove("ready", "open");
   };

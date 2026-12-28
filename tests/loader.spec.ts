@@ -31,3 +31,22 @@ test("Le loader annonce les étapes puis laisse la place à l’accueil", async 
   await expect(page.locator("#vl")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("La barre de progression émet des bips après une interaction", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start;
+    (window as any).beeps = 0;
+    OscillatorNode.prototype.start = function (when) {
+      (window as any).beeps++;
+      start.call(this, when);
+    };
+  });
+  await page.goto("/");
+  await page.locator("#vl .vl-msg").click({ force: true });
+  await expect(page.locator("#vl")).toHaveCount(0, { timeout: 15000 });
+  const beeps = await page.evaluate(() => (window as any).beeps);
+  expect(beeps).toBeGreaterThan(4);
+  expect(beeps).toBeLessThanOrEqual(24);
+});
