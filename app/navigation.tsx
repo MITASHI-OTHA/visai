@@ -91,7 +91,13 @@ export function Action({
   children: React.ReactNode;
 }) {
   const modal = useRef<HTMLDialogElement>(null);
-  const install = kind === "install";
+  if (kind === "install") {
+    return (
+      <a className={className} href="https://chromewebstore.google.com/detail/ddhgomdinccddneakedcjbaphhbcjakb">
+        {children}
+      </a>
+    );
+  }
   return (
     <>
       <button
@@ -104,7 +110,7 @@ export function Action({
       <dialog
         className="dialog"
         ref={modal}
-        aria-label={install ? "Installer Visai" : "Visai Premium"}
+        aria-label="Visai Premium"
         onClick={(e) => {
           if (e.target === e.currentTarget) modal.current?.close();
         }}
@@ -117,44 +123,19 @@ export function Action({
           >
             ×
           </button>
-          {install ? (
-            <>
-              <h2>Installer Visai</h2>
-              <p>
-                L’extension est en attente de validation par Google. Le lien
-                officiel Chrome Web Store sera ajouté après sa publication.
-              </p>
-              <p>
-                Pour une installation manuelle à partir d’une archive de test,
-                décompressez-la. Dans Chrome, ouvrez{" "}
-                <strong>chrome://extensions</strong>, activez le mode
-                développeur puis choisissez « Charger l’extension non empaquetée
-                ». Sélectionnez le dossier contenant manifest.json.
-              </p>
-              <button
-                className="button is-visai"
-                onClick={() => modal.current?.close()}
-              >
-                Compris
-              </button>
-            </>
-          ) : (
-            <>
-              <h2>Visai Premium</h2>
-              <p>
-                Chaque avatar payant s’achète une seule fois et reste associé à
-                votre compte. Consultez la boutique pour connaître les prix
-                individuels. Les achats ne sont pas encore ouverts.
-              </p>
-              <Link
-                className="button is-visai"
-                href="/inscription?retour=/compte/boutique"
-                onClick={() => modal.current?.close()}
-              >
-                Créer un compte
-              </Link>
-            </>
-          )}
+          <h2>Visai Premium</h2>
+          <p>
+            Chaque avatar payant s’achète une seule fois et reste associé à
+            votre compte. Consultez la boutique pour connaître les prix
+            individuels. Les achats ne sont pas encore ouverts.
+          </p>
+          <Link
+            className="button is-visai"
+            href="/inscription?retour=/compte/boutique"
+            onClick={() => modal.current?.close()}
+          >
+            Créer un compte
+          </Link>
         </div>
       </dialog>
     </>

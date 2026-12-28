@@ -30,9 +30,11 @@ for (const width of [320, 390, 768, 960, 1440]) {
     );
     await page.getByRole("button", { name: "Écrit" }).click();
     await expect(page.locator("#demoState")).toHaveText("Écrit…");
-    await page.locator("header button[aria-haspopup]").click();
-    await expect(page.getByRole("dialog")).toContainText("manuelle");
-    await page.keyboard.press("Escape");
+    const storeUrl = "https://chromewebstore.google.com/detail/ddhgomdinccddneakedcjbaphhbcjakb";
+    const installLinks = page.locator('a[href="' + storeUrl + '"]');
+    await expect(installLinks).toHaveCount(3);
+    await expect(page.locator("header").locator(installLinks)).toHaveCount(1);
+    await expect(page.locator("dialog").filter({ hasText: "Installer Visai" })).toHaveCount(0);
     await expect(page.locator("#tarifs")).toHaveCount(0);
     await expect(page.locator('a[href$="#tarifs"]')).toHaveCount(0);
     await expect(page.locator(".avatar-card")).toHaveCount(5);
