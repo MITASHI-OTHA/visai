@@ -1,8 +1,10 @@
+import VisaiLoader from "./loader";
 import { Action } from "./navigation";
 import Showcase from "./showcase";
 export default function Home() {
   return (
     <main id="accueil">
+      <VisaiLoader />
       <Showcase>
         <div className="trust-strip">
           <div className="container trust-inner">

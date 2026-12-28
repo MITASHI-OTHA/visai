@@ -5,6 +5,7 @@ for (const width of [320, 390, 768, 960, 1440]) {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/");
+    await expect(page.locator("#vl")).toHaveCount(0, { timeout: 15000 });
     async function checkWidth() {
       await page.evaluate(() => document.fonts.ready.then(() => true));
       expect(
