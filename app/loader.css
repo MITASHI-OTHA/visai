@@ -111,20 +111,20 @@ html.vl-lock {
   animation: vl-pulse 1.4s ease-in-out infinite;
 }
 .vl-mouth rect {
-  animation: vl-talk 0.7s ease-in-out infinite alternate;
+  animation: vl-talk 0.22s ease-in-out infinite alternate;
   transform: scaleY(0.25);
 }
 .vl-mouth rect:nth-child(2) {
-  animation-delay: -0.25s;
+  animation-delay: -0.08s;
 }
 .vl-mouth rect:nth-child(3) {
-  animation-delay: -0.5s;
+  animation-delay: -0.16s;
 }
 .vl-mouth rect:nth-child(4) {
-  animation-delay: -0.15s;
+  animation-delay: -0.05s;
 }
 .vl-mouth rect:nth-child(5) {
-  animation-delay: -0.4s;
+  animation-delay: -0.13s;
 }
 .vl-smile {
   opacity: 0;
@@ -179,37 +179,6 @@ html.vl-lock {
 /* Voix : la bouche suit le son */
 #vl.speaking .vl-mouth rect {
   animation: none;
-}
-.vl-voice {
-  position: absolute;
-  left: 50%;
-  bottom: max(28px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  min-height: 44px;
-  padding: 0 20px;
-  border: 1px solid rgba(167, 232, 208, 0.4);
-  border-radius: 22px;
-  background: #172229;
-  color: var(--vl-ink);
-  font:
-    600 14px Inter,
-    system-ui,
-    sans-serif;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-.vl-voice:hover {
-  border-color: var(--vl-mint);
-}
-.vl-voice:focus-visible {
-  outline: 2px solid var(--vl-mint);
-  outline-offset: 3px;
-}
-.vl-voice[hidden] {
-  display: none;
-}
-#vl.ready .vl-voice {
-  opacity: 0;
 }
 
 /* Prêt : Nova sourit, puis les volets s'ouvrent */

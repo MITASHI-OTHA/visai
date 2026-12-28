@@ -19,7 +19,7 @@ const END = 5.75; // fin de l'audio (s)
 const LIPS =
   "0000000247568877788525200000000000377941576057386254310000000000052008998263004520000000000039974657005877664200000";
 
-type VoiceState = "idle" | "playing" | "blocked" | "off";
+type VoiceState = "idle" | "playing" | "blocked";
 
 function runLoader(el: HTMLElement, onDone: () => void) {
   const root = document.documentElement;
@@ -27,8 +27,7 @@ function runLoader(el: HTMLElement, onDone: () => void) {
   const cells = [...el.querySelectorAll<HTMLElement>(".vl-bar i")];
   const lips = [...el.querySelectorAll<SVGRectElement>(".vl-mouth rect")];
   const msg = $(".vl-msg"),
-    pct = $(".vl-pct"),
-    btn = $(".vl-voice");
+    pct = $(".vl-pct");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const timers: ReturnType<typeof setTimeout>[] = [];
   const start = performance.now();
@@ -45,9 +44,6 @@ function runLoader(el: HTMLElement, onDone: () => void) {
   audio.preload = "auto";
   audio.volume = VOLUME;
   let state: VoiceState = "idle";
-  try {
-    if (localStorage.getItem("visai-voice") === "off") state = "off";
-  } catch {}
   const setState = (s: VoiceState) => {
     state = s;
     el.classList.toggle("speaking", s === "playing");
@@ -55,13 +51,6 @@ function runLoader(el: HTMLElement, onDone: () => void) {
       lips.forEach((r) => {
         r.style.transform = "";
       });
-    btn.hidden = s === "idle";
-    btn.textContent = s === "playing" ? "Couper la voix" : "Activer la voix";
-  };
-  const remember = (v: "on" | "off") => {
-    try {
-      localStorage.setItem("visai-voice", v);
-    } catch {}
   };
   const speak = () => {
     if (closed || holding) return;
@@ -70,7 +59,7 @@ function runLoader(el: HTMLElement, onDone: () => void) {
     });
   };
   audio.onplaying = () => {
-    if (closed || holding || state === "off") {
+    if (closed || holding) {
       audio.pause();
       return;
     }
@@ -86,27 +75,13 @@ function runLoader(el: HTMLElement, onDone: () => void) {
     pos = END;
     setState("idle");
   };
-  const onClick = (e: MouseEvent) => {
-    if (closed) return;
-    if (btn.contains(e.target as Node)) {
-      if (state === "playing") {
-        audio.pause();
-        remember("off");
-        setState("off");
-      } else {
-        remember("on");
-        setState("idle");
-        speak();
-      }
-    } else if (state === "blocked") speak();
+  // Son bloqué : le premier clic, toucher ou appui sur une touche suffit
+  const unlock = () => {
+    if (state === "blocked") speak();
   };
-  const onKey = (e: KeyboardEvent) => {
-    if (state === "blocked" && !btn.contains(e.target as Node)) speak();
-  };
-  el.addEventListener("click", onClick);
-  addEventListener("keydown", onKey);
-  setState(state);
-  if (state !== "off") speak();
+  addEventListener("click", unlock);
+  addEventListener("keydown", unlock);
+  speak();
 
   const tick = (now: number) => {
     const dt = Math.max(0, now - last) / 1000;
@@ -143,7 +118,7 @@ function runLoader(el: HTMLElement, onDone: () => void) {
       if (!calm)
         msg.animate(
           [
-            { opacity: 0, transform: "translateY(5px)" },
+            { opacity: 0.4, transform: "translateY(5px)" },
             { opacity: 1, transform: "none" },
           ],
           180,
@@ -160,8 +135,11 @@ function runLoader(el: HTMLElement, onDone: () => void) {
     pct.textContent = Math.floor(shown) + "%";
     if (state === "playing") {
       const open = Number(LIPS[Math.floor(pos * 20)] || 0) / 9;
+      // L'ouverture suit la voix, avec une vague rapide d'une barre à l'autre
       lips.forEach((r, i) => {
-        r.style.transform = `scaleY(${0.12 + open * [0.7, 0.9, 1.15, 0.9, 0.7][i]})`;
+        const wave = 0.65 + 0.35 * Math.sin(now * 0.045 - i * 1.3);
+        const size = [0.75, 0.95, 1.2, 0.95, 0.75][i];
+        r.style.transform = `scaleY(${0.12 + open * size * wave})`;
       });
     }
     if (pos < END) {
@@ -189,8 +167,8 @@ function runLoader(el: HTMLElement, onDone: () => void) {
     audio.pause();
     cancelAnimationFrame(raf);
     timers.forEach(clearTimeout);
-    el.removeEventListener("click", onClick);
-    removeEventListener("keydown", onKey);
+    removeEventListener("click", unlock);
+    removeEventListener("keydown", unlock);
     root.classList.remove("vl-lock");
     el.classList.remove("ready", "open", "speaking");
   };
@@ -359,9 +337,6 @@ export default function VisaiLoader() {
             <span className="vl-pct">0%</span>
           </div>
         </div>
-        <button type="button" className="vl-voice" hidden>
-          Activer la voix
-        </button>
       </div>
     </>
   );
